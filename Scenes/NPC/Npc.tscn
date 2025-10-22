@@ -1,0 +1,188 @@
+[gd_scene load_steps=23 format=3 uid="uid://bub6gmrxl5r2q"]
+
+[ext_resource type="LabelSettings" uid="uid://b5d37fv2i3oix" path="res://Resources/Font/white_text_96.tres" id="1_o5qkj"]
+[ext_resource type="Script" uid="uid://dl2vhjqalnh7y" path="res://Scenes/NPC/Npc.gd" id="1_orj1p"]
+[ext_resource type="Texture2D" uid="uid://cgkcdsj3slyjx" path="res://assets/images/soldier1_gun.png" id="2_nvvju"]
+[ext_resource type="AudioStream" uid="uid://xcq20gn5838j" path="res://assets/sounds/gasp1.wav" id="4_kpr8n"]
+[ext_resource type="Texture2D" uid="uid://cu0n46tdiybkx" path="res://assets/images/warning_1.png" id="5_76es5"]
+[ext_resource type="Texture2D" uid="uid://cc843nu0xj5h8" path="res://assets/images/running_1.png" id="6_ej0ap"]
+[ext_resource type="AudioStream" uid="uid://c4e26dmb7elek" path="res://assets/sounds/gunshots-04-2.wav" id="7_ej0ap"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nvvju"]
+height = 42.0
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_orj1p"]
+streams_count = 3
+stream_0/stream = ExtResource("4_kpr8n")
+stream_1/stream = ExtResource("4_kpr8n")
+stream_2/stream = ExtResource("4_kpr8n")
+
+[sub_resource type="Animation" id="Animation_ej0ap"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_76es5"]
+resource_name = "chasing"
+length = 0.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 0, 0, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_cm321"]
+resource_name = "searching"
+length = 0.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 0, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_cm321"]
+_data = {
+&"RESET": SubResource("Animation_ej0ap"),
+&"chasing": SubResource("Animation_76es5"),
+&"searching": SubResource("Animation_cm321")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_76es5"]
+animation = &"RESET"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ej0ap"]
+animation = &"chasing"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cm321"]
+animation = &"searching"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_r8j7l"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_cio1h"]
+advance_mode = 2
+advance_expression = "_state == STATE.Chase"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_76es5"]
+advance_mode = 2
+advance_expression = "_state == STATE.Search"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ej0ap"]
+advance_mode = 2
+advance_expression = "_state == STATE.Chase"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_cm321"]
+advance_mode = 2
+advance_expression = "_state == STATE.Patrol"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_76es5"]
+states/RESET/node = SubResource("AnimationNodeAnimation_76es5")
+states/RESET/position = Vector2(337, 97.75)
+states/chasing/node = SubResource("AnimationNodeAnimation_ej0ap")
+states/chasing/position = Vector2(481, 37)
+states/searching/node = SubResource("AnimationNodeAnimation_cm321")
+states/searching/position = Vector2(487, 155)
+transitions = ["Start", "RESET", SubResource("AnimationNodeStateMachineTransition_r8j7l"), "RESET", "chasing", SubResource("AnimationNodeStateMachineTransition_cio1h"), "chasing", "searching", SubResource("AnimationNodeStateMachineTransition_76es5"), "searching", "chasing", SubResource("AnimationNodeStateMachineTransition_ej0ap"), "searching", "RESET", SubResource("AnimationNodeStateMachineTransition_cm321")]
+graph_offset = Vector2(-55.26, -23.175)
+
+[node name="NPC" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 19
+script = ExtResource("1_orj1p")
+
+[node name="DebugLabel" type="Label" parent="."]
+visible = false
+offset_left = -15.0
+offset_top = -90.0
+offset_right = 117.0
+offset_bottom = 447.0
+scale = Vector2(0.110783, 0.110783)
+text = "xxx
+xxx
+xxx
+xxx
+xxx"
+label_settings = ExtResource("1_o5qkj")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_nvvju")
+offset = Vector2(10, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(2, 0)
+shape = SubResource("CapsuleShape2D_nvvju")
+
+[node name="NavAgent2D" type="NavigationAgent2D" parent="."]
+avoidance_layers = 0
+avoidance_mask = 0
+
+[node name="PlayerDetect" type="RayCast2D" parent="."]
+target_position = Vector2(400, 0)
+collision_mask = 3
+
+[node name="SearchTimer" type="Timer" parent="."]
+wait_time = 6.0
+one_shot = true
+
+[node name="GaspSound" type="AudioStreamPlayer2D" parent="."]
+stream = SubResource("AudioStreamRandomizer_orj1p")
+
+[node name="ChasingSprite" type="Sprite2D" parent="."]
+visible = false
+rotation = 1.5708
+scale = Vector2(0.05, 0.05)
+texture = ExtResource("5_76es5")
+
+[node name="SearchingSprite" type="Sprite2D" parent="."]
+visible = false
+rotation = 1.5708
+scale = Vector2(0.05, 0.05)
+texture = ExtResource("6_ej0ap")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_cm321")
+}
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+tree_root = SubResource("AnimationNodeStateMachine_76es5")
+advance_expression_base_node = NodePath("..")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="ShootTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="GunLoc" type="Marker2D" parent="."]
+position = Vector2(36, 10)
+
+[node name="GunSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_ej0ap")
+
+[connection signal="timeout" from="SearchTimer" to="." method="_on_search_timer_timeout"]
+[connection signal="timeout" from="ShootTimer" to="." method="_on_shoot_timer_timeout"]

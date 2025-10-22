@@ -1,0 +1,32 @@
+[gd_scene load_steps=4 format=3 uid="uid://cfwgggv42rd6i"]
+
+[ext_resource type="Script" uid="uid://pnm32b814ecd" path="res://Scenes/Player/Player.gd" id="1_ft8w5"]
+[ext_resource type="Texture2D" uid="uid://vb73h5x3rify" path="res://assets/images/survivor1_gun.png" id="1_s0eop"]
+[ext_resource type="Shape2D" uid="uid://bdvrfp61j5py0" path="res://Scenes/Player/PlayerHitbox.tres" id="3_h54ih"]
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_ft8w5")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_s0eop")
+offset = Vector2(10, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = ExtResource("3_h54ih")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = -50
+limit_top = -50
+limit_right = 1750
+limit_bottom = 1000
+
+[node name="HitBox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox"]
+shape = ExtResource("3_h54ih")
+
+[connection signal="area_entered" from="HitBox" to="." method="_on_hit_box_area_entered"]
